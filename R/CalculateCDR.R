@@ -15,15 +15,20 @@
 #' @export
 #'
 CalculateCDR <- function(SeuratObject) {
-
   layers <- SeuratObject::Layers(SeuratObject, search = "counts")
+
   if (length(layers) > 1) {
-    SeuratObject <- SeuratObject |> SeuratObject::JoinLayers()
-  }
-  
-  SeuratObject$CDR <- scale(colMeans(
+    tmp <- SeuratObject |> SeuratObject::JoinLayers()
+    SeuratObject$CDR <- scale(colMeans(
+      SeuratObject::LayerData(tmp, assay = "RNA", layer = "counts") > 0
+    ))
+    # Delete tmp object.
+    rm(tmp)
+  } else {
+    SeuratObject$CDR <- scale(colMeans(
       SeuratObject::LayerData(SeuratObject, assay = "RNA", layer = "counts") > 0
     ))
+  }
 
   return(SeuratObject)
 }
